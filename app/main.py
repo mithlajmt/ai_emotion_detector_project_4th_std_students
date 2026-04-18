@@ -1,13 +1,17 @@
 import cv2
 import time
 from app.detector import EmotionDetector, CentroidTracker
-from app.ui import draw_bounding_box, draw_text, draw_fps, draw_info
+from app.ui import draw_bounding_box, draw_text, draw_expo_dashboard
 from app.utils import get_color_for_emotion
 
 def run():
     print("Starting Emotion Recognition App...")
     
     cap = cv2.VideoCapture(0)
+    
+    # Request HD 16:9 resolution from the webcam for true fullscreen
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
     
     if not cap.isOpened():
         print("Error: Could not open the webcam.")
@@ -20,6 +24,10 @@ def run():
     prev_time = time.time()
     
     print("Webcam started successfully! Press 'q' to quit.")
+    
+    # Initialize the window in true borderless fullscreen
+    cv2.namedWindow("Live Emotion Recognition Expo", cv2.WINDOW_NORMAL)
+    cv2.setWindowProperty("Live Emotion Recognition Expo", cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
 
     while True:
         ret, frame = cap.read()
@@ -64,8 +72,7 @@ def run():
             label = f"ID:{obj_id} {emotion.capitalize()}" if obj_id is not None else emotion.capitalize()
             draw_text(frame, label, x, y, color)
             
-        draw_fps(frame, fps)
-        draw_info(frame, "Press 'q' to Quit | DeepFace AI running in background (YuNet + Tracker)")
+        draw_expo_dashboard(frame, fps)
         
         cv2.imshow("Live Emotion Recognition Expo", frame)
         

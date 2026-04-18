@@ -65,7 +65,7 @@ def run():
             draw_text(frame, label, x, y, color)
             
         draw_fps(frame, fps)
-        draw_info(frame, "Press 'q' to Quit | DeepFace AI running in background (YuNet + Tracker + CLAHE)")
+        draw_info(frame, "Press 'q' to Quit | DeepFace AI running in background (YuNet + Tracker)")
         
         cv2.imshow("Live Emotion Recognition Expo", frame)
         

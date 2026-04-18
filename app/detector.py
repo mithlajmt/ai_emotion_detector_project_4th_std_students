@@ -159,13 +159,8 @@ class EmotionDetector:
         if not history:
             return "neutral"
         
-        weights = [1.5 ** i for i in range(len(history))]
-        emotion_scores = {}
-        
-        for i, emotion in enumerate(history):
-            emotion_scores[emotion] = emotion_scores.get(emotion, 0) + weights[i]
-            
-        return max(emotion_scores, key=emotion_scores.get)
+        # Snappy simple Counter for responsiveness
+        return collections.Counter(history).most_common(1)[0][0]
 
     def _process_loop(self):
         ANALYSIS_INTERVAL = 0.15 
@@ -202,7 +197,7 @@ class EmotionDetector:
                     x2 = min(frame_to_process.shape[1], x + w + padding_x)
                     
                     face_crop = frame_to_process[y1:y2, x1:x2]
-                    face_crop = self.preprocess_face(face_crop)
+                    # No CLAHE preprocessing to keep original contrast for happy/surprise
                     
                     try:
                         result = DeepFace.analyze(
@@ -220,13 +215,11 @@ class EmotionDetector:
                             
                         if isinstance(face_data, dict) and 'dominant_emotion' in face_data:
                             dominant = face_data.get('dominant_emotion', 'neutral')
-                            emotions_dict = face_data.get('emotion', {})
-                            confidence = emotions_dict.get(dominant, 0)
                             
-                            if confidence > 45:
-                                if obj_id not in self._emotion_histories:
-                                    self._emotion_histories[obj_id] = collections.deque(maxlen=10)
-                                self._emotion_histories[obj_id].append(dominant)
+                            # No confidence gate allows micro-expressions
+                            if obj_id not in self._emotion_histories:
+                                self._emotion_histories[obj_id] = collections.deque(maxlen=7)
+                            self._emotion_histories[obj_id].append(dominant)
                                 
                     except Exception as e:
                         pass
